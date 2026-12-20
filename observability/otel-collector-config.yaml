@@ -1,0 +1,29 @@
+# OpenTelemetry Collector: receives spans from all services over OTLP
+# and forwards them to Zipkin.
+#
+#   service --OTLP/HTTP:4318--> otel-collector --Zipkin v2 JSON--> zipkin:9411
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 1s
+
+exporters:
+  zipkin:
+    endpoint: http://zipkin:9411/api/v2/spans
+  debug:
+    verbosity: basic   # set to "detailed" to print every span in the collector log
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [zipkin, debug]

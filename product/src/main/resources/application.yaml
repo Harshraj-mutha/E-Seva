@@ -34,3 +34,25 @@ jwt:
   secret: mySuperSecretKeyForJWT12345678901234567890
   expiration: 86400000
   
+
+# ---------------- Distributed tracing (OpenTelemetry -> OTel Collector -> Zipkin) ----------------
+management:
+  tracing:
+    sampling:
+      probability: 1.0   # trace every request (lower this in production)
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_TRACING_ENDPOINT:http://localhost:4318/v1/traces}
+  otlp:
+    metrics:
+      export:
+        enabled: false   # the OpenTelemetry starter also ships an OTLP metrics registry; only traces are exported
+
+logging:
+  include-application-name: false
+  pattern:
+    # traceId/spanId come from Micrometer Tracing, E-Correlation-Id from CorrelationIdFilter
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{E-Correlation-Id:-}] "
+
