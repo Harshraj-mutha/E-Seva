@@ -1,9 +1,13 @@
 package com.apigateway.ApiGateway.filter;
 
+import static net.logstash.logback.argument.StructuredArguments.kv;
+import static net.logstash.logback.argument.StructuredArguments.value;
+
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
 import org.springframework.http.server.reactive.observation.ServerRequestObservationContext;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 
@@ -30,8 +34,10 @@ public class CorrelationIdFilter implements GlobalFilter, Ordered {
 		String correlationId = exchange.getRequest().getHeaders().getFirst(CorrelationIdUtils.CORRELATION_ID);
 		if (correlationId == null || correlationId.isBlank()) {
 			correlationId = correlationIdUtils.generateId();
-			log.info("correlation-id = "+correlationId);
 		}
+		String requestId = correlationId;
+		String method = exchange.getRequest().getMethod().name();
+		String path = exchange.getRequest().getURI().getPath();
 		ServerWebExchange modifiedExchange = exchange.mutate()
 				.request(exchange.getRequest().mutate().header(CorrelationIdUtils.CORRELATION_ID, correlationId).build())
 				.build();
@@ -41,10 +47,13 @@ public class CorrelationIdFilter implements GlobalFilter, Ordered {
 
 		return chain.filter(modifiedExchange).doOnSuccess( fun -> {
 			long endTime = System.currentTimeMillis()-startTime;
-			log.info("time taken by successful request {} ms",endTime);
+			log.info("{} {} completed with status {} in {} ms {}", value("method", method), value("path", path),
+					value("status", statusOf(modifiedExchange)), value("durationMs", endTime),
+					kv("correlationId", requestId));
 		}).doOnError( error -> {
 			long endTime = System.currentTimeMillis()-startTime;
-			log.info("time taken by exception resposne {} ms, error={}",endTime, error);
+			log.error("{} {} failed after {} ms {}", value("method", method), value("path", path),
+					value("durationMs", endTime), kv("correlationId", requestId), error);
 		});
 
 	}
@@ -66,6 +75,11 @@ public class CorrelationIdFilter implements GlobalFilter, Ordered {
 				log.info("correlation-id={} mapped to trace-id={}", correlationId, traceId);
 			}
 		});
+	}
+
+	private static Integer statusOf(ServerWebExchange exchange) {
+		HttpStatusCode status = exchange.getResponse().getStatusCode();
+		return status == null ? null : status.value();
 	}
 
 	@Override

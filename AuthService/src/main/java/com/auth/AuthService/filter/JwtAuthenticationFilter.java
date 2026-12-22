@@ -16,9 +16,11 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Component
 @AllArgsConstructor
+@Slf4j
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
 	private JwtUtils jwtUtil;
@@ -38,6 +40,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 		try {
 			userName = jwtUtil.extraactUsername(token);
 		} catch (Exception e) {
+			log.warn("JWT validation failed: {}", e.getMessage());
 			filterChain.doFilter(request, response);
 			return;
 		}

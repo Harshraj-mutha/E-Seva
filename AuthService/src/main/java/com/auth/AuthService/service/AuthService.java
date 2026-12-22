@@ -16,10 +16,12 @@ import com.auth.AuthService.repository.AuthRepository;
 import com.auth.AuthService.utils.JwtUtils;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Transactional
 @AllArgsConstructor
+@Slf4j
 public class AuthService {
 	private AuthRepository authRepo;
 	private ModelMapper modelMapper;
@@ -32,6 +34,7 @@ public class AuthService {
 		user.setCreateUser("Harsh");
 		user.setPassword(passwordEncoder.encode(user.getPassword()));
 		authRepo.save(user);
+		log.info("User {} registered", user.getId());
 		return new AuthResponseDto("User created Successfully");
 	}
 	
@@ -40,6 +43,7 @@ public class AuthService {
 		Users user = authRepo.findByEmail(username)
 						.orElseThrow(()-> new RuntimeException("Usr not found"));
 		String token = jwtUtil.generateToken(user.getEmail());
+		log.info("User {} logged in", user.getId());
 		return new LoginResponseDto("User login successfully",token, LocalDate.now());
 	}
 

@@ -11,8 +11,10 @@ import org.springframework.stereotype.Component;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
 
 @Component
+@Slf4j
 public class JwtUtils {
 	@Value("${jwt.secret}")
 	private String secretKey;
@@ -29,7 +31,7 @@ public class JwtUtils {
 			Claims claim = getClaims(token);
 			return claim.getExpiration().after(new Date());
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.warn("JWT validation failed: {}", e.getMessage());
 		}
 		return false;
 	}

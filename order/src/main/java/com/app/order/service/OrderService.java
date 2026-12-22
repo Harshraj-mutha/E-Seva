@@ -14,10 +14,12 @@ import com.app.order.exception.InsufficientStockException;
 import com.app.order.repository.OrderRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Transactional
 @RequiredArgsConstructor
+@Slf4j
 public class OrderService {
 	
 	private final OrderRepository orderRepo;
@@ -35,6 +37,7 @@ public class OrderService {
 		order.setCreateDtm(LocalDate.now());
 		order.setCreateUser("Harsh");
 		orderRepo.save(order);	
+		log.info("Order {} placed for product {}, quantity {}", order.getOrderId(), order.getProductId(), order.getQuantity());
 		return "Congratulation!! Your order is placed";
 	}
 

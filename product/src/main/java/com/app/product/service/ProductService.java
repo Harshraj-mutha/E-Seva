@@ -17,10 +17,12 @@ import com.app.product.entity.Product;
 import com.app.product.repository.ProductRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Transactional
 @RequiredArgsConstructor
+@Slf4j
 public class ProductService {
 	
 	private final ProductRepository productRepo;
@@ -33,12 +35,13 @@ public class ProductService {
 		newProduct.setCreatedAt(LocalDate.now());
 		newProduct.setCreateUser("Admin");
 		Product AddedProduct = productRepo.save(newProduct);
+		log.info("Product {} added", AddedProduct.getId());
 		return new APIResponseDto("Product added successfully with id : " + AddedProduct.getId());
 	}
 	
 	@Cacheable(value = "products" , key = "#id")
 	public ProductResponseDto getProduct(int id) {
-		System.out.println("Received product ID: " + id);
+		log.info("Loading product {} from database", id);
 		Product product = productRepo.getReferenceById(id);
 		return modelMapper.map(product,ProductResponseDto.class);		
 		
@@ -50,6 +53,7 @@ public class ProductService {
 				.orElseThrow(() -> new RuntimeException("Product is not found"));
 		product.setQuantity(productReq.getQuantity());
 		Product updatedProduct = productRepo.save(product);
+		log.info("Product {} updated, quantity {}", updatedProduct.getId(), updatedProduct.getQuantity());
 		return modelMapper.map(updatedProduct,ProductResponseDto.class);		
 		
 	}

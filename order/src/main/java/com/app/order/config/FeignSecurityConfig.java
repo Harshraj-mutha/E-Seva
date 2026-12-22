@@ -18,11 +18,9 @@ public class FeignSecurityConfig {
 	RequestInterceptor requestInterceptor() {
 		return requestTemplate -> {
 			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-			System.out.println("auth value "+ auth);
 			if(auth!=null && auth.getCredentials()!=null) {
 				String token = auth.getCredentials().toString();
 				requestTemplate.header(HttpHeaders.AUTHORIZATION , "Bearer "+token);
-				System.out.println(token);
 			}
 		};
 	}
