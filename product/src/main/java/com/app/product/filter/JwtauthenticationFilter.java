@@ -12,6 +12,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import com.app.product.utils.JwtUtils;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,16 +33,20 @@ public class JwtauthenticationFilter extends OncePerRequestFilter {
 		String authHeader = request.getHeader("Authorization");
 		if(authHeader ==null || !authHeader.startsWith("Bearer ")) {
 			log.warn("Rejected request: no bearer token");
-			return;
-		}
-		String token = authHeader.substring(7);
-		
-		if(!jwtUtils.validateToken(token)) {
-			log.warn("Rejected request: expired token");
 			response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 			return;
 		}
-		Claims claims = jwtUtils.getClaims(token);
+		String token = authHeader.substring(7);
+
+		Claims claims;
+		try {
+			// Verifies the signature and expiry; throws for malformed, tampered or expired tokens
+			claims = jwtUtils.getClaims(token);
+		} catch (JwtException ex) {
+			log.warn("Rejected request: invalid token ({})", ex.getMessage());
+			response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+			return;
+		}
         String username = claims.getSubject(); 
         UsernamePasswordAuthenticationToken authentication =
             new UsernamePasswordAuthenticationToken(
