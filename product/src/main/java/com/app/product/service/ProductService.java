@@ -14,6 +14,7 @@ import com.app.product.dto.APIResponseDto;
 import com.app.product.dto.ProductRequestDto;
 import com.app.product.dto.ProductResponseDto;
 import com.app.product.entity.Product;
+import com.app.product.exception.ProductNotFoundException;
 import com.app.product.repository.ProductRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -42,7 +43,8 @@ public class ProductService {
 	@Cacheable(value = "products" , key = "#id")
 	public ProductResponseDto getProduct(int id) {
 		log.info("Loading product {} from database", id);
-		Product product = productRepo.getReferenceById(id);
+		Product product = productRepo.findById(id)
+				.orElseThrow(() -> new ProductNotFoundException("Product " + id + " not found"));
 		return modelMapper.map(product,ProductResponseDto.class);		
 		
 	}
@@ -50,7 +52,7 @@ public class ProductService {
 	@CachePut(value = "products" , key = "#result.id")
 	public ProductResponseDto UpdateProduct(ProductRequestDto productReq) {
 		Product product = productRepo.findByproductName(productReq.getProductName())
-				.orElseThrow(() -> new RuntimeException("Product is not found"));
+				.orElseThrow(() -> new ProductNotFoundException("Product " + productReq.getProductName() + " not found"));
 		product.setQuantity(productReq.getQuantity());
 		Product updatedProduct = productRepo.save(product);
 		log.info("Product {} updated, quantity {}", updatedProduct.getId(), updatedProduct.getQuantity());

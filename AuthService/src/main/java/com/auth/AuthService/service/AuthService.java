@@ -42,7 +42,7 @@ public class AuthService {
 		String username = loginRequestDto.getEmail();
 		Users user = authRepo.findByEmail(username)
 						.orElseThrow(()-> new RuntimeException("Usr not found"));
-		String token = jwtUtil.generateToken(user.getEmail());
+		String token = jwtUtil.generateToken(user);
 		log.info("User {} logged in", user.getId());
 		return new LoginResponseDto("User login successfully",token, LocalDate.now());
 	}

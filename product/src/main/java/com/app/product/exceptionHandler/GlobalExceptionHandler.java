@@ -10,11 +10,20 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.app.product.dto.APIResponseDto;
+import com.app.product.exception.ProductNotFoundException;
+
 import lombok.extern.slf4j.Slf4j;
 
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+
+	@ExceptionHandler(ProductNotFoundException.class)
+	public ResponseEntity<APIResponseDto> handleProductNotFound(ProductNotFoundException ex) {
+		log.warn("Product lookup failed: {}", ex.getMessage());
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new APIResponseDto(ex.getMessage()));
+	}
 	
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<Map<String, String>> handleValidatorExceptions(MethodArgumentNotValidException ex){

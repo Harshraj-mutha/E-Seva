@@ -121,48 +121,48 @@ services:
 
   # ELK stack. Security is disabled for local development, so the ports are
   # only published on localhost.
-  elasticsearch:
-    image: elasticsearch:9.5.8
-    container_name: elasticsearch
-    environment:
-      discovery.type: single-node
-      xpack.security.enabled: "false"
-      ES_JAVA_OPTS: -Xms512m -Xmx512m
-    ports:
-      - "127.0.0.1:9200:9200"
-    volumes:
-      - elasticsearch-data:/usr/share/elasticsearch/data
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 300s
-
-  logstash:
-    image: logstash:9.5.8
-    container_name: logstash
-    environment:
-      LS_JAVA_OPTS: -Xms256m -Xmx256m
-      XPACK_MONITORING_ENABLED: "false"
-    volumes:
-      - ./elk/logstash/pipeline:/usr/share/logstash/pipeline:ro
-    ports:
-      - "127.0.0.1:5000:5000"
-    depends_on:
-      elasticsearch:
-        condition: service_healthy
-
-  kibana:
-    image: kibana:9.5.8
-    container_name: kibana
-    environment:
-      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
-    ports:
-      - "127.0.0.1:5601:5601"
-    depends_on:
-      elasticsearch:
-        condition: service_healthy
-
-volumes:
-  elasticsearch-data:
+#  elasticsearch:
+#    image: elasticsearch:9.5.8
+#    container_name: elasticsearch
+#    environment:
+#      discovery.type: single-node
+#      xpack.security.enabled: "false"
+#      ES_JAVA_OPTS: -Xms512m -Xmx512m
+#    ports:
+#      - "127.0.0.1:9200:9200"
+#    volumes:
+#      - elasticsearch-data:/usr/share/elasticsearch/data
+#    healthcheck:
+#      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 12
+#      start_period: 300s
+#
+#  logstash:
+#    image: logstash:9.5.8
+#    container_name: logstash
+#    environment:
+#      LS_JAVA_OPTS: -Xms256m -Xmx256m
+#      XPACK_MONITORING_ENABLED: "false"
+#    volumes:
+#      - ./elk/logstash/pipeline:/usr/share/logstash/pipeline:ro
+#    ports:
+#      - "127.0.0.1:5000:5000"
+#    depends_on:
+#      elasticsearch:
+#        condition: service_healthy
+#
+#  kibana:
+#    image: kibana:9.5.8
+#    container_name: kibana
+#    environment:
+#      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+#    ports:
+#      - "127.0.0.1:5601:5601"
+#    depends_on:
+#      elasticsearch:
+#        condition: service_healthy
+#
+#volumes:
+#  elasticsearch-data:

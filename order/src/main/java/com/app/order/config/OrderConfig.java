@@ -9,6 +9,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.app.order.filter.JwtAuthenticationFilter;
 
+import jakarta.servlet.DispatcherType;
 import lombok.AllArgsConstructor;
 
 @Configuration
@@ -22,7 +23,9 @@ public class OrderConfig {
 		return http
 		.csrf(csrf -> csrf.disable())
 		.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-		.authorizeHttpRequests( auth -> auth.anyRequest().authenticated())
+		// Let the internal /error dispatch through, otherwise every unhandled exception is reported as 403
+		.authorizeHttpRequests( auth -> auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+			.anyRequest().authenticated())
 		.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
 		.build();
 	}

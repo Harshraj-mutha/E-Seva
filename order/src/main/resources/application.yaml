@@ -16,7 +16,13 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-    
+  cloud:
+    openfeign:
+      client:
+        config:
+          product-service:
+            connect-timeout: 5000
+            readTimeout: 5000  
 eureka:
   client:
     register-with-eureka: true
